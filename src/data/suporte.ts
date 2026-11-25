@@ -35,7 +35,7 @@ export function chamadoUsoAlto(): Chamado {
     mensagens.push({ id: `cm-uso-${i}b`, de: 'ia', texto: 'Siga o passo a passo do manual do seu equipamento.', hora: quando, fonte: 'Manual do fabricante' })
   }
   return {
-    id: 'cha-9', numero: 9, clienteId: 'cli-05', equipamentoId: 'eqp-06', assunto: 'Dúvidas de operação na safra', status: 'ia',
+    id: 'cha-9', numero: 9, clienteId: 'cli-05', equipamentoId: 'eqp-08', assunto: 'Dúvidas de operação na safra', status: 'ia',
     abertoEm: mensagens[0].hora, atualizadoEm: mensagens[mensagens.length - 1].hora, mensagens,
   }
 }

@@ -98,6 +98,25 @@ const PECAS: Linha[] = [
   ['mot-tx', 'Motor de propulsão TopXGun FP300', 'Propulsão', 'motor', 'fp300', 940, 1.6, 3, 2, 520, '12x12x8', '8501.31.10', F3],
   ['hel-tx', 'Hélices TopXGun FP300 par CW/CCW', 'Propulsão', 'helice', 'fp300', 230, 1.9, 10, 6, 180, '68x10x4', '8803.30.00', F3],
   ['bomba-tx', 'Bomba de pulverização TopXGun FP300', 'Pulverização', 'bomba', 'fp300', 560, 1.8, 4, 3, 360, '14x9x9', '8413.50.90', F3],
+  ['tanque-xag', 'Tanque de calda 40 L XAG (P100 Pro/P150)', 'Pulverização', 'tanque', 'xp100,xp150', 1520, 1.5, 2, 2, 3700, '60x40x30', '3926.90.90', F2],
+  ['tanque-xag-p60', 'Tanque de calda XAG P60', 'Pulverização', 'tanque', 'xp60', 1080, 1.55, 1, 2, 2600, '52x36x27', '3926.90.90', F2],
+  ['bomba-p60', 'Bomba de pulverização XAG P60', 'Pulverização', 'bomba', 'xp60', 520, 1.8, 0, 3, 340, '14x9x9', '8413.50.90', F2],
+  ['esc-xag', 'ESC do motor XAG (P60/P100 Pro/P150)', 'Propulsão', 'esc', 'xp60,xp100,xp150', 720, 1.7, 1, 3, 135, '9x6x3', '8537.10.90', F2],
+  ['trem-xag', 'Trem de pouso XAG (P100 Pro/P150, par)', 'Estrutura', 'trem', 'xp100,xp150', 540, 1.7, 0, 3, 700, '55x12x10', '8803.30.00', F2],
+  ['radar-xag', 'Radar de obstáculos XAG (P100 Pro/P150)', 'Sensores', 'radar', 'xp100,xp150', 1340, 1.6, 1, 2, 205, '10x8x4', '8526.10.90', F2],
+  ['placa-xag', 'Placa controladora de voo XAG (P100 Pro/P150)', 'Eletrônica', 'placa', 'xp100,xp150', 2980, 1.45, 2, 2, 160, '12x9x3', '8537.10.90', F2],
+  ['carregador-xag', 'Carregador de bateria XAG (P60/P100 Pro/P150)', 'Energia', 'carregador', 'xp60,xp100,xp150', 4800, 1.4, 2, 2, 5000, '32x21x13', '8504.40.90', F2],
+  ['controle-xag', 'Controle remoto com tela XAG (P60/P100 Pro/P150)', 'Eletrônica', 'controle', 'xp60,xp100,xp150', 3900, 1.4, 3, 2, 1150, '28x18x9', '8526.92.00', F2],
+  ['filtro-xag', 'Filtro do tanque XAG (P60/P100 Pro/P150)', 'Pulverização', undefined, 'xp60,xp100,xp150', 52, 3, 24, 12, 35, '8x8x6', '8421.99.99', F4],
+  ['kit-vedacao-xag', 'Kit de vedação e o-rings XAG', 'Pulverização', undefined, 'xp60,xp100,xp150', 70, 2.8, 30, 12, 120, '12x8x4', '4016.93.00', F4],
+  ['tanque-ea', 'Tanque de calda EAVision (EA-30X/J70)', 'Pulverização', 'tanque', 'e30x,ej70', 1300, 1.5, 2, 2, 3300, '56x38x28', '3926.90.90', F2],
+  ['bico-ea', 'Bico centrífugo EAVision (EA-30X/J70)', 'Pulverização', 'bico', 'e30x,ej70', 380, 1.85, 8, 5, 140, '11x8x8', '8424.89.90', F2],
+  ['esc-ea', 'ESC do motor EAVision (EA-30X/J70)', 'Propulsão', 'esc', 'e30x,ej70', 690, 1.7, 2, 3, 130, '9x6x3', '8537.10.90', F2],
+  ['carregador-ea', 'Carregador de bateria EAVision (EA-30X/J70)', 'Energia', 'carregador', 'e30x,ej70', 4500, 1.4, 1, 2, 4800, '32x21x13', '8504.40.90', F2],
+  ['tanque-tx', 'Tanque de calda TopXGun FP300', 'Pulverização', 'tanque', 'fp300', 1150, 1.5, 1, 2, 2900, '54x36x27', '3926.90.90', F3],
+  ['bico-tx', 'Bico centrífugo TopXGun FP300', 'Pulverização', 'bico', 'fp300', 330, 1.85, 6, 4, 130, '11x7x7', '8424.89.90', F3],
+  ['esc-tx', 'ESC do motor TopXGun FP300', 'Propulsão', 'esc', 'fp300', 640, 1.7, 0, 2, 125, '9x6x3', '8537.10.90', F3],
+  ['carregador-tx', 'Carregador de bateria TopXGun FP300', 'Energia', 'carregador', 'fp300', 4100, 1.4, 1, 2, 4400, '30x20x12', '8504.40.90', F3],
   ['mot-gen', 'Motor de propulsão genérico (modelo 20 L)', 'Propulsão', 'motor', 'outro20', 700, 1.7, 3, 2, 430, '11x11x8', '8501.31.10', F3],
 ]
 
@@ -120,6 +139,7 @@ const DRONES: [string, string, string, number, number, number, string, string][]
   ['drone-t55', 'Kit completo DJI Agras T55', 't55', 132000, 163500, 60000, '120x100x72', '8806.29.00'],
   ['drone-t70p', 'Kit completo DJI Agras T70P', 't70p', 148000, 179900, 68000, '130x105x75', '8806.29.00'],
   ['drone-t100', 'Kit completo DJI Agras T100', 't100', 158000, 189900, 78000, '140x110x80', '8806.29.00'],
+  ['drone-xp60', 'Kit completo XAG P60', 'xp60', 74000, 95900, 36000, '105x88x64', '8806.29.00'],
   ['drone-xp100', 'Kit completo XAG P100 Pro', 'xp100', 104000, 132900, 54000, '115x95x70', '8806.29.00'],
   ['drone-xp150', 'Kit completo XAG P150', 'xp150', 126000, 156900, 58000, '120x100x72', '8806.29.00'],
   ['drone-e30x', 'Kit completo EAVision EA-30X', 'e30x', 72000, 91500, 38000, '100x85x62', '8806.29.00'],
@@ -184,7 +204,7 @@ export function criarProdutos(): Produto[] {
     })
   }
   DRONES.forEach(([slug, nome, modelo, custo, preco, pesoG, d, ncm], i) => {
-    const estoque = [2, 1, 3, 1, 2, 1, 2, 1, 2, 1, 1][i]
+    const estoque = [2, 1, 3, 1, 2, 1, 2, 2, 1, 2, 1, 1][i]
     lista.push({
       id: idProduto(slug),
       sku: `ROT-DRO-${modelo.toUpperCase()}-01`,
@@ -211,4 +231,4 @@ export function criarProdutos(): Produto[] {
 /** Produtos sem nenhuma saída nos últimos 90 dias (parados). */
 export const SLUGS_PARADOS = ['bico-leque', 'mot-t20p', 'hel-t20p', 'bat-wb37', 'radar-t25', 'tanque-t25', 'carregador-t25', 'misturador-600', 'gerador', 'braco-t25', 'dispersor']
 /** Produtos de alto giro (concentram saídas). */
-export const SLUGS_GIRO = ['hel-t40', 'hel-t25', 'hel-t70p', 'bico-t40', 'bico-t25', 'bico-t70p', 'parafuso-helice', 'parafuso-helice-g', 'bomba-t40', 'bomba-t25', 'mangueira', 'filtro-tanque', 'conector-rapido', 'kit-vedacao']
+export const SLUGS_GIRO = ['hel-t40', 'hel-t25', 'hel-t70p', 'bico-t40', 'bico-t25', 'bico-t70p', 'parafuso-helice', 'parafuso-helice-g', 'bomba-t40', 'bomba-t25', 'mangueira', 'filtro-tanque', 'conector-rapido', 'kit-vedacao', 'hel-xag', 'bico-xag', 'bomba-xag', 'bomba-p60', 'filtro-xag', 'kit-vedacao-xag']

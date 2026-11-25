@@ -188,10 +188,18 @@ export const useStore = create<Estado>()(
     }),
     {
       name: 'dronix-demo-v2',
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => storage),
-      // Estado antigo: mantém o que existe; coleções novas (compromissos, fornecedores, cotações, chamados) vêm do estado inicial no merge.
-      migrate: (persistido) => persistido as Estado,
+      // v4: o seed foi rebalanceado (mais XAG, EAVision e TopXGun). Quem tem dados de demonstração antigos recebe o seed atual;
+      // só os dados da empresa (inclui marcas ativas) e o usuário escolhido são preservados.
+      migrate: (persistido, versao) => {
+        if (versao >= 4) return persistido as Estado
+        const p = (persistido ?? {}) as Partial<Estado>
+        const mantido: Partial<Estado> = {}
+        if (p.empresa) mantido.empresa = p.empresa
+        if (p.usuarioAtualId) mantido.usuarioAtualId = p.usuarioAtualId
+        return mantido as Estado
+      },
       merge: (persistido, atual) => mesclarComSeed((persistido as Partial<Estado>) ?? {}, atual),
       // persiste só dados (sem funções)
       partialize: (s) => Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== 'function')) as unknown as Estado,

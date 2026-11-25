@@ -20,7 +20,7 @@ const SERVICOS_PREVISTOS: [string, string[], number][] = [
   ['Treinamento operacional', ['srv-treino'], 0],
   ['Teste de bancada, OS 1037', ['srv-calibracao'], 0],
   ['Atendimento em Cruz Alta', ['srv-limpeza'], 0],
-  ['Revisão programada do T20P', ['srv-revisao'], 0],
+  ['Revisão programada do EA-30X', ['srv-revisao'], 0],
   ['Vistoria inicial, OS 1034', ['srv-calibracao'], 8],
   ['Troca dos braços, OS 1038', ['srv-braco', 'srv-calibracao'], 3],
   ['Teste de vazão no campo, OS 1040', ['srv-teste-voo'], 0],
@@ -53,7 +53,7 @@ export function criarCompromissos(): Compromisso[] {
       lista: ck('Teste de carga', 'Calibração de bússola e IMU') },
     { t: T1, tipo: 'atendimento_campo', titulo: 'Atendimento em Cruz Alta (RS), OS 1033', dia: 4, h: 7, dur: 600, os: 'os-1033', cli: 'cli-06', local: localOS('os-1033'),
       lista: ck('Levar kit de limpeza da pulverização', 'Levar filtro e bomba reserva', 'Baixar mapa offline do trajeto') },
-    { t: T1, tipo: 'revisao_programada', titulo: 'Revisão programada do T20P, José Carlos Menezes', dia: 5, h: 9, dur: 180, cli: 'cli-04', local: localDe('cli-04'),
+    { t: T1, tipo: 'revisao_programada', titulo: 'Revisão programada do EA-30X, José Carlos Menezes', dia: 5, h: 9, dur: 180, cli: 'cli-04', local: localDe('cli-04'),
       lista: ck('Levar graxa e parafusos de hélice', 'Conferir bicos', 'Atualizar firmware') },
     { t: T1, tipo: 'outro', titulo: 'Planejamento de peças para a safra', dia: 6, h: 10, dur: 60, obs: 'Alinhar com a Paula a lista de peças de maior giro.' },
     // Lucas
@@ -73,6 +73,14 @@ export function criarCompromissos(): Compromisso[] {
       lista: ck('Levar apostila impressa', 'Separar 2 baterias de treino') },
     { t: T2, tipo: 'revisao_programada', titulo: 'Revisão de 300 h do T25, Fazenda Santa Luzia', dia: 6, h: 9, dur: 240, cli: 'cli-01', local: localDe('cli-01', 1),
       lista: ck('Levar kit de bicos', 'Teste de vazão com água') },
+    { t: T2, tipo: 'entrega', titulo: 'Entrega técnica do XAG P100 Pro, Aeroagro Pulverização', dia: 2, h: 14, dur: 120, cli: 'cli-13',
+      lista: ck('Conferir itens da caixa', 'Registrar o serial', 'Treinar o primeiro voo', 'Coletar assinatura') },
+    { t: T2, tipo: 'revisao_programada', titulo: 'Revisão de 100 h do XAG P60, Helena Prado', dia: 3, h: 9, dur: 180, cli: 'cli-11',
+      lista: ck('Levar kit de bicos XAG', 'Conferir hélices e braços', 'Teste de vazão com água') },
+    { t: T2, tipo: 'treinamento', titulo: 'Treinamento operacional do XAG P150, Granja Boa Esperança', dia: 5, h: 8, dur: 240, cli: 'cli-09', local: localDe('cli-09'),
+      lista: ck('Levar apostila impressa', 'Separar 2 baterias de treino', 'Conferir lista de presença') },
+    { t: T1, tipo: 'manutencao_oficina', titulo: 'Diagnóstico da bússola do FP300, Cafés Serra Azul', dia: 1, h: 15, dur: 90, cli: 'cli-03',
+      lista: ck('Calibrar bússola e IMU', 'Testar em voo pairado') },
   ]
   const checklistDe = (c: C): Compromisso['checklist'] => {
     const prev = SERVICOS_PREVISTOS.find(([prefixo]) => c.titulo.startsWith(prefixo))

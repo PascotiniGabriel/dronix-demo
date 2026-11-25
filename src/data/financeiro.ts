@@ -52,12 +52,12 @@ export function criarNotas(produtos: Produto[], servicos: Servico[], clientes: C
   const chave = () => Array.from({ length: 44 }, () => r.int(0, 9)).join('')
   type N = [NotaFiscal['tipo'], NotaFiscal['modelo'], string, string, number, NotaFiscal['status'], NotaFiscal['itens'], string?]
   const L: N[] = [
-    ['saida', 'NF-e', 'Venda de mercadoria', 'cli-01', 3, 'autorizada', [nfP('hel-t40', 4), nfP('bico-t40', 4), nfP('parafuso-helice', 6)]],
+    ['saida', 'NF-e', 'Venda de mercadoria', 'cli-01', 3, 'autorizada', [nfP('hel-xag', 4), nfP('bico-xag', 4), nfP('kit-vedacao-xag', 2)]],
     ['saida', 'NFS-e', 'Prestação de serviço de manutenção', 'cli-01', 25, 'autorizada', [nfS('srv-revisao'), nfS('srv-limpeza')], 'OS 1043'],
     ['saida', 'NF-e', 'Venda de mercadoria', 'cli-01', 25, 'autorizada', [nfP('bico-t25', 2), nfP('hel-t25', 1)], 'OS 1043'],
     ['saida', 'NF-e', 'Venda de drone', 'cli-12', 33, 'autorizada', [nfP('drone-t70p', 1), nfP('rtk-base', 1), nfP('bat-db2160', 2)], 'Orçamento 2109'],
     ['saida', 'NFS-e', 'Treinamento operacional', 'cli-12', 33, 'autorizada', [nfS('srv-treino')], 'Orçamento 2109'],
-    ['saida', 'NF-e', 'Venda de mercadoria', 'cli-06', 28, 'autorizada', [nfP('mot-t50', 2), nfP('esc-t50', 2), nfP('braco-t50', 1)], 'OS 1042'],
+    ['saida', 'NF-e', 'Venda de mercadoria', 'cli-06', 28, 'autorizada', [nfP('mot-xag', 2), nfP('esc-xag', 2), nfP('braco-xag', 1)], 'OS 1042'],
     ['saida', 'NFS-e', 'Prestação de serviço de manutenção', 'cli-06', 28, 'autorizada', [nfS('srv-diag-queda'), nfS('srv-motor', 2), nfS('srv-teste-voo')], 'OS 1042'],
     ['saida', 'NF-e', 'Venda de mercadoria', 'cli-13', 1, 'pendente', [nfP('bomba-t40', 1), nfP('kit-vedacao', 1)], 'OS 1041'],
     ['saida', 'NFS-e', 'Prestação de serviço de manutenção', 'cli-07', 34, 'autorizada', [nfS('srv-calibracao'), nfS('srv-firmware')], 'OS 1044'],
@@ -68,6 +68,11 @@ export function criarNotas(produtos: Produto[], servicos: Servico[], clientes: C
     ['entrada', 'NF-e', 'Compra para revenda', 'Aerotec Distribuição', 55, 'autorizada', [nfC('misturador-300', 2), nfC('gerador', 1)]],
     ['entrada', 'NF-e', 'Compra para revenda', 'Agridrone Importação', 90, 'autorizada', [nfC('drone-t40', 2), nfC('drone-t50', 2), nfC('bat-db1560', 6)]],
     ['entrada', 'NF-e', 'Compra para revenda', 'Nordeste Componentes', 8, 'pendente', [nfC('parafuso-helice', 200), nfC('mangueira', 100), nfC('conector-rapido', 60)]],
+    ['saida', 'NF-e', 'Venda de drone', 'cli-02', 70, 'autorizada', [nfP('drone-xp100', 1), nfP('bat-xag', 2)]],
+    ['saida', 'NF-e', 'Venda de mercadoria', 'cli-05', 12, 'autorizada', [nfP('trem-xag', 1), nfP('braco-xag', 2), nfP('hel-xag', 2)], 'OS 1038'],
+    ['entrada', 'NF-e', 'Compra para revenda', 'Agridrone Importação', 35, 'autorizada', [nfC('bat-xag', 4), nfC('hel-xag', 20), nfC('bico-xag', 12)]],
+    ['entrada', 'NF-e', 'Compra para revenda', 'Sulpeças Aeronáuticas', 60, 'autorizada', [nfC('drone-fp300', 1), nfC('mot-tx', 2), nfC('hel-tx', 10)]],
+    ['entrada', 'NF-e', 'Compra para revenda', 'Agridrone Importação', 75, 'autorizada', [nfC('drone-e30x', 1), nfC('bat-ea', 3), nfC('bico-ea', 6)]],
   ]
   return L.map(([tipo, modelo, natureza, quem, dias, status, itens, origem], i) => {
     const valor = itens.reduce((s, it) => s + it.quantidade * it.valorUnit, 0)
@@ -104,9 +109,12 @@ export function criarLancamentos(clientes: Cliente[]): Lancamento[] {
   add({ tipo: 'receber', descricao: 'Parcela 1/36 drone T70P, Agrícola Cerrado Mineiro', categoria: 'Vendas', valor: 5230, vencimento: diasAFrente(4), clienteId: 'cli-12', forma: 'Financiamento', origem: 'Orçamento 2109' })
   add({ tipo: 'receber', descricao: 'Peças pedido 2105, Fazenda Santa Luzia', categoria: 'Vendas', valor: 4786, vencimento: diasAFrente(9), clienteId: 'cli-01', forma: 'PIX', origem: 'Orçamento 2105' })
   add({ tipo: 'receber', descricao: 'Manutenção OS 1041, Aeroagro', categoria: 'Oficina', valor: 2230, vencimento: diasAFrente(15), clienteId: 'cli-13', forma: 'Boleto', origem: 'OS 1041' })
+  add({ tipo: 'receber', descricao: 'Sinal drone XAG P100 Pro, Aeroagro Pulverização', categoria: 'Vendas', valor: 20000, vencimento: diasAFrente(12), clienteId: 'cli-13', forma: 'PIX', origem: 'Orçamento 2113' })
+  add({ tipo: 'receber', descricao: 'Peças TopXGun, Cafés Serra Azul', categoria: 'Vendas', valor: 3980, vencimento: diasAFrente(7), clienteId: 'cli-03', forma: 'PIX', origem: 'Orçamento 2116' })
   add({ tipo: 'receber', descricao: 'Sinal drone T25, Ricardo Zanella', categoria: 'Vendas', valor: 15000, vencimento: diasAFrente(24), clienteId: 'cli-07', forma: 'PIX', origem: 'Orçamento 2108' })
   add({ tipo: 'pagar', descricao: 'Compra de parafusos e mangueiras, Nordeste Componentes', categoria: 'Fornecedores', valor: 11400, vencimento: diasAFrente(6), forma: 'Boleto', origem: 'NF 5524' })
-  add({ tipo: 'pagar', descricao: 'Frete e importação, lote de baterias', categoria: 'Fornecedores', valor: 8700, vencimento: diasAtras(2), forma: 'Boleto' })
+  add({ tipo: 'pagar', descricao: 'Frete e importação, lote de baterias XAG e EAVision', categoria: 'Fornecedores', valor: 8700, vencimento: diasAtras(2), forma: 'Boleto' })
+  add({ tipo: 'pagar', descricao: 'Compra de baterias e hélices XAG, Agridrone Importação', categoria: 'Fornecedores', valor: 14500, vencimento: diasAFrente(10), forma: 'Boleto' })
   add({ tipo: 'pagar', descricao: 'Folha de pagamento e encargos', categoria: 'Pessoal', valor: 38500, vencimento: diasAFrente(25), forma: 'Transferência' })
   return out.sort((a, b) => a.vencimento.localeCompare(b.vencimento))
 }
