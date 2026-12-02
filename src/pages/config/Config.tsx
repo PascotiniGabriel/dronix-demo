@@ -20,8 +20,9 @@ import { AbaChecklists } from './AbaChecklists'
 import { AbaPlanos } from './AbaPlanos'
 import { AbaEmpresas } from './AbaEmpresas'
 import { AbaMarcas } from './AbaMarcas'
+import { AbaIntegracoes } from './AbaIntegracoes'
 
-type Aba = 'empresa' | 'marcas' | 'empresas' | 'usuarios' | 'checklists' | 'planos' | 'offline' | 'ia' | 'dados'
+type Aba = 'empresa' | 'marcas' | 'empresas' | 'usuarios' | 'checklists' | 'planos' | 'integracoes' | 'offline' | 'ia' | 'dados'
 const ABAS: { id: Aba; rotulo: string }[] = [
   { id: 'empresa', rotulo: 'Empresa' },
   { id: 'marcas', rotulo: 'Marcas que você revende' },
@@ -29,6 +30,7 @@ const ABAS: { id: Aba; rotulo: string }[] = [
   { id: 'usuarios', rotulo: 'Usuários' },
   { id: 'checklists', rotulo: 'Checklists' },
   { id: 'planos', rotulo: 'Planos de suporte' },
+  { id: 'integracoes', rotulo: 'Integrações' },
   { id: 'offline', rotulo: 'Uso sem internet' },
   { id: 'ia', rotulo: 'Inteligência artificial' },
   { id: 'dados', rotulo: 'Dados da demonstração' },
@@ -61,9 +63,9 @@ function AbaEmpresa() {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Painel titulo="Dados da empresa">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2"><Campo rotulo="Nome da empresa" obrigatorio><Input value={form.nome} onChange={(e) => set('nome', e.target.value)} /></Campo></div>
           <Campo rotulo="CNPJ"><Input value={form.cnpj} inputMode="numeric" onChange={(e) => set('cnpj', e.target.value)} /></Campo>
           <Campo rotulo="Telefone"><Input value={form.fone} inputMode="tel" onChange={(e) => set('fone', e.target.value)} /></Campo>
@@ -79,7 +81,7 @@ function AbaEmpresa() {
 
       <Painel titulo="Modelo do orçamento de drone">
         <p className="mb-3 text-sm text-mata-suave">Textos padrão do documento de 2 páginas dos orçamentos de drone.</p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {([['entrega', 'Entrega'], ['pagamento', 'Pagamento'], ['treinamento', 'Treinamento'], ['ncm', 'NCM'], ['ex', 'EX tarifário'], ['cst', 'CST inicial']] as const).map(([k, r]) => (
             <Campo key={k} rotulo={r}><Input value={md[k]} onChange={(e) => setMd({ [k]: e.target.value })} /></Campo>
           ))}
@@ -105,7 +107,7 @@ function AbaEmpresa() {
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex gap-2 [&>input]:min-w-0 [&>input]:flex-1">
           <Input value={nova} placeholder="Nome da nova unidade" aria-label="Nova unidade" onChange={(e) => setNova(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); adicionarUnidade() } }} />
           <Button variante="secundario" icone={<Plus size={16} />} onClick={adicionarUnidade}>Adicionar</Button>
@@ -388,6 +390,7 @@ export default function Config() {
       {ativa === 'usuarios' && <AbaUsuarios />}
       {ativa === 'checklists' && <AbaChecklists />}
       {ativa === 'planos' && <AbaPlanos />}
+      {ativa === 'integracoes' && <AbaIntegracoes />}
       {ativa === 'offline' && <AbaOffline />}
       {ativa === 'ia' && <AbaIA />}
       {ativa === 'dados' && <AbaDados />}

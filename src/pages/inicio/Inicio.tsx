@@ -11,6 +11,8 @@ import { brl, dataCurta, numero } from '@/lib/format'
 import { EMPRESA_PRINCIPAL_ID, estoqueDe, useFiltroEmpresa } from '@/lib/empresas'
 import { ESTILO_TOOLTIP } from '@/lib/graficos'
 import type { StatusOS } from '@/types'
+import { podeAcessar } from '@/lib/acesso'
+import { bateriaPrecisaTroca, conflitosAplicacoes, hectaresNoMes, prazoMapa, preventivasDevidas, relatorioMapa, statusDocumento } from '@/lib/campo'
 import { contaVencidos, diasMs, listarVendas, somaVendas, vendasPorMes, type Periodo } from './calculos'
 
 const ETAPAS: [string, string][] = [['novo', 'Novo'], ['contato', 'Em contato'], ['demonstracao', 'Demonstração'], ['proposta', 'Proposta']]
@@ -72,6 +74,30 @@ export default function Inicio() {
     }))
   }, [empresas, orcamentosTodos, ordensTodas, produtosTodos, periodo])
   const papel = usePapel()
+  const aplicacoes = useStore((s) => s.aplicacoes)
+  const baterias = useStore((s) => s.baterias)
+  const garantias = useStore((s) => s.garantias)
+  const documentos = useStore((s) => s.documentos)
+  const planos = useStore((s) => s.planosPreventivos)
+  const campo = useMemo(() => {
+    const hoje = new Date()
+    const mesAnt = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1)
+    const alertas: { texto: string; acoes: { rotulo: string; to: string }[] }[] = []
+    const docs = documentos.map((x) => ({ x, st: statusDocumento(x.validade, hoje) })).filter((y) => y.st.nivel !== 'ok')
+    const venc = docs.filter((y) => y.st.nivel === 'vencido').length
+    if (docs.length) alertas.push({ texto: `${venc ? `${venc} ${venc === 1 ? 'documento vencido' : 'documentos vencidos'}` : ''}${venc && docs.length > venc ? ' e ' : ''}${docs.length > venc ? `${docs.length - venc} ${docs.length - venc === 1 ? 'vence' : 'vencem'} em até 30 dias` : ''}.`, acoes: [{ rotulo: 'Ver documentos', to: '/documentos' }] })
+    const devidas = preventivasDevidas(planos, equipamentos, hoje).length
+    if (devidas) alertas.push({ texto: `${devidas} ${devidas === 1 ? 'revisão preventiva está devida' : 'revisões preventivas estão devidas'}.`, acoes: [{ rotulo: 'Ver preventiva', to: '/preventiva' }, { rotulo: 'Ver frota', to: '/frota' }] })
+    const bats = baterias.filter(bateriaPrecisaTroca).length
+    if (bats) alertas.push({ texto: `${bats} ${bats === 1 ? 'bateria precisa' : 'baterias precisam'} de troca.`, acoes: [{ rotulo: 'Ver frota', to: '/frota' }] })
+    const linhasMapa = relatorioMapa(aplicacoes, mesAnt)
+    if (linhasMapa.length) alertas.push({ texto: `Relatório MAPA de ${mesAnt.toLocaleDateString('pt-BR', { month: 'long' })} a entregar até ${dataCurta(prazoMapa(mesAnt).toISOString())}.`, acoes: [{ rotulo: 'Ver operações', to: '/operacoes' }] })
+    const conf = conflitosAplicacoes(aplicacoes.filter((a) => new Date(a.inicio).getTime() >= hoje.getTime() - 86400000)).size
+    if (conf) alertas.push({ texto: `${conf} ${conf === 1 ? 'aplicação tem' : 'aplicações têm'} conflito de piloto ou drone na agenda.`, acoes: [{ rotulo: 'Ver agenda de campo', to: '/campo' }] })
+    const gar = garantias.filter((g) => g.status !== 'devolvido' && g.status !== 'negado').length
+    if (gar) alertas.push({ texto: `${gar} ${gar === 1 ? 'caso de garantia em andamento' : 'casos de garantia em andamento'}.`, acoes: [{ rotulo: 'Ver garantias', to: '/garantia' }] })
+    return { alertas: alertas.filter((a) => a.acoes.some((l) => podeAcessar(papel, l.to))).map((a) => ({ ...a, acoes: a.acoes.filter((l) => podeAcessar(papel, l.to)) })), ha: hectaresNoMes(aplicacoes, hoje) }
+  }, [aplicacoes, baterias, garantias, documentos, planos, equipamentos, papel])
   const gestor = papel === 'Gestor', vendas = papel === 'Vendas', estoque = papel === 'Estoque'
 
   const d = useMemo(() => {
@@ -215,6 +241,29 @@ export default function Inicio() {
         <Link to="/orcamentos" className="block rounded-painel"><Indicador rotulo="Orçamentos aguardando" valor={numero(d.aguardando.length)} detalhe={brl(d.valorAguardando)} className="h-full hover:border-lavoura" /></Link>
         <Link to="/financeiro" className="block rounded-painel"><Indicador rotulo="A receber vencido" valor={brl(d.vencidos.valor)} cor={d.vencidos.qtd ? 'vermelho' : undefined} detalhe={`${d.vencidos.qtd} ${d.vencidos.qtd === 1 ? "cobrança" : "cobranças"}`} className="h-full hover:border-lavoura" /></Link>
         </div>
+      )}
+
+      {podeAcessar(papel, '/operacoes') && (
+        <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Link to="/operacoes" className="block rounded-painel"><Indicador rotulo="Hectares pulverizados no mês" valor={`${numero(campo.ha)} ha`} detalhe="aplicações concluídas" className="h-full hover:border-lavoura" /></Link>
+        </div>
+      )}
+
+      {campo.alertas.length > 0 && (
+        <Painel titulo="Atenção no campo e na frota" className="mt-4">
+          <ul className="divide-y divide-linha">
+            {campo.alertas.map((l, i) => (
+              <li key={i} className="py-2.5 first:pt-0 last:pb-0">
+                <p className="text-sm">{l.texto}</p>
+                <div className="mt-1 flex flex-wrap gap-x-4">
+                  {l.acoes.map((a) => (
+                    <Link key={a.rotulo} to={a.to} className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-ceu hover:underline">{a.rotulo}<ArrowRight size={14} aria-hidden /></Link>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Painel>
       )}
 
       {multiplas && (

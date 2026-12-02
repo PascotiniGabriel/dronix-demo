@@ -1,5 +1,5 @@
 import {
-  BookOpen, CalendarDays, ClipboardCheck, FileText, House, LifeBuoy, MessageCircle, Package, Receipt, ShoppingCart, SquareKanban, Users, Wallet, Wrench, type LucideIcon,
+  BookOpen, CalendarDays, CalendarRange, ClipboardCheck, Drone, FileCheck, FileText, House, LifeBuoy, MessageCircle, Package, Receipt, RefreshCw, ShieldCheck, ShoppingCart, SquareKanban, Sprout, Users, Wallet, Wrench, type LucideIcon,
 } from 'lucide-react'
 
 import { useStore } from '@/store'
@@ -30,11 +30,26 @@ export const GRUPOS_NAV: GrupoNav[] = [
   },
   { titulo: 'Suporte', itens: [{ para: '/chamados', rotulo: 'Chamados', icone: LifeBuoy, contador: 'chamados' }] },
   {
+    titulo: 'Campo',
+    itens: [
+      { para: '/operacoes', rotulo: 'Operações', icone: Sprout },
+      { para: '/campo', rotulo: 'Agenda de campo', icone: CalendarRange },
+      { para: '/frota', rotulo: 'Frota', icone: Drone },
+    ],
+  },
+  {
     titulo: 'Oficina',
     itens: [
       { para: '/agenda', rotulo: 'Agenda', rotuloTecnico: 'Minha agenda', icone: CalendarDays },
       { para: '/os', rotulo: 'Ordens de serviço', icone: Wrench },
       { para: '/relatorios', rotulo: 'Relatórios de manutenção', icone: ClipboardCheck },
+    ],
+  },
+  {
+    titulo: 'Pós-venda',
+    itens: [
+      { para: '/garantia', rotulo: 'Garantia', icone: ShieldCheck },
+      { para: '/preventiva', rotulo: 'Manutenção preventiva', icone: RefreshCw },
     ],
   },
   {
@@ -49,6 +64,7 @@ export const GRUPOS_NAV: GrupoNav[] = [
     titulo: 'Gestão',
     itens: [
       { para: '/notas', rotulo: 'Notas fiscais', icone: Receipt },
+      { para: '/documentos', rotulo: 'Documentos', icone: FileCheck },
       { para: '/financeiro', rotulo: 'Financeiro', icone: Wallet },
     ],
   },

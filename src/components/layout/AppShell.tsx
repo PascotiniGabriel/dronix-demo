@@ -190,11 +190,11 @@ function BarraSuperior({ abrirMenu }: { abrirMenu: () => void }) {
 
         <button
           type="button" onClick={abrirBusca}
-          className="hidden h-10 max-w-xl flex-1 items-center gap-2.5 rounded-campo border border-linha bg-papel px-3 text-left text-sm text-mata-suave transition-colors hover:border-mata-suave/40 lg:flex"
+          className="hidden h-10 min-w-0 max-w-xl flex-1 items-center gap-2.5 rounded-campo border border-linha bg-papel px-3 text-left text-sm text-mata-suave transition-colors hover:border-mata-suave/40 lg:flex"
         >
           <Search size={16} className="shrink-0" aria-hidden />
           <span className="flex-1 truncate">Buscar cliente, peça, ordem de serviço ou serial</span>
-          <kbd className="rounded border border-linha bg-nevoa px-1.5 py-0.5 font-sans text-[11px] text-mata-suave">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
+          <kbd className="hidden shrink-0 rounded border xl:block border-linha bg-nevoa px-1.5 py-0.5 font-sans text-[11px] text-mata-suave">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
         </button>
 
         <div className="flex-1" />

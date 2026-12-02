@@ -38,6 +38,7 @@ const ROTULO: Record<string, string> = {
   clientes: 'Cliente', equipamentos: 'Drone', orcamentos: 'Orçamento', ordens: 'OS', notas: 'Nota fiscal', lancamentos: 'Lançamento',
   leads: 'Lead', conversas: 'Conversa', produtos: 'Peça', movimentacoes: 'Movimentação', servicos: 'Serviço', usuarios: 'Usuário', modelos: 'Modelo',
   compromissos: 'Compromisso', fornecedores: 'Fornecedor', cotacoes: 'Cotação', chamados: 'Chamado', empresas: 'Empresa',
+  pilotos: 'Piloto', aplicacoes: 'Aplicação', voos: 'Voo', baterias: 'Bateria', garantias: 'Garantia', documentos: 'Documento', planosPreventivos: 'Plano preventivo', integracoes: 'Integração',
 }
 
 type Qualquer = Record<string, unknown>
@@ -93,7 +94,7 @@ function normalizarEstoque(p: Produto, empresas: EmpresaGrupo[], idx = 0): Produ
 /** Dados salvos prevalecem; o que faltou (coleção nova) vem do seed. Itens novos do seed (orçamentos 2110/2111) entram sem apagar nada do usuário. */
 function mesclarComSeed(salvo: Partial<Estado>, atual: Estado): Estado {
   const r = { ...atual, ...salvo } as Estado
-  const chaves = ['fornecedores', 'cotacoes', 'chamados', 'compromissos'] as const
+  const chaves = ['fornecedores', 'cotacoes', 'chamados', 'compromissos', 'pilotos', 'aplicacoes', 'voos', 'baterias', 'garantias', 'documentos', 'planosPreventivos', 'integracoes'] as const
   for (const k of chaves) if (!Array.isArray(salvo[k])) (r as unknown as Qualquer)[k] = atual[k]
   const orc = r.orcamentos ?? []
   const novos = atual.orcamentos.filter((o) => ['orc-2110', 'orc-2111'].includes(o.id) && !orc.some((x) => x.id === o.id))
@@ -115,7 +116,7 @@ function mesclarComSeed(salvo: Partial<Estado>, atual: Estado): Estado {
   if (!Array.isArray(salvo.empresaSelecionada) || !salvo.empresaSelecionada.length) r.empresaSelecionada = r.empresas.map((e) => e.id)
   if (Array.isArray(r.produtos)) r.produtos = r.produtos.map((p, i) => normalizarEstoque(p, r.empresas, i))
   const comEmpresa = <T extends { empresaId?: string }>(l: T[] | undefined) => (Array.isArray(l) ? l.map((x) => (x.empresaId ? x : { ...x, empresaId: EMPRESA_PRINCIPAL_ID })) : l)
-  for (const k of ['orcamentos', 'ordens', 'notas', 'lancamentos', 'leads', 'compromissos', 'movimentacoes', 'cotacoes', 'chamados', 'conversas'] as const) {
+  for (const k of ['orcamentos', 'ordens', 'notas', 'lancamentos', 'leads', 'compromissos', 'movimentacoes', 'cotacoes', 'chamados', 'conversas', 'aplicacoes', 'garantias', 'documentos'] as const) {
     (r as unknown as Qualquer)[k] = comEmpresa(r[k] as Array<{ empresaId?: string }>)
   }
   if (Array.isArray(r.usuarios)) {
@@ -188,7 +189,7 @@ export const useStore = create<Estado>()(
     }),
     {
       name: 'dronix-demo-v2',
-      version: 4,
+      version: 5,
       storage: createJSONStorage(() => storage),
       // v4: o seed foi rebalanceado (mais XAG, EAVision e TopXGun). Quem tem dados de demonstração antigos recebe o seed atual;
       // só os dados da empresa (inclui marcas ativas) e o usuário escolhido são preservados.

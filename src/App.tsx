@@ -25,6 +25,15 @@ const CotacaoDetalhe = lazy(() => import('@/pages/compras/CotacaoDetalhe'))
 const Chamados = lazy(() => import('@/pages/chamados/Chamados'))
 const ChamadoDetalhe = lazy(() => import('@/pages/chamados/ChamadoDetalhe'))
 const SuporteCliente = lazy(() => import('@/pages/suporte/SuporteCliente'))
+const Operacoes = lazy(() => import('@/pages/operacoes/Operacoes'))
+const OperacaoDetalhe = lazy(() => import('@/pages/operacoes/OperacaoDetalhe'))
+const Campo = lazy(() => import('@/pages/campo/Campo'))
+const Frota = lazy(() => import('@/pages/frota/Frota'))
+const FrotaDetalhe = lazy(() => import('@/pages/frota/FrotaDetalhe'))
+const Garantia = lazy(() => import('@/pages/garantia/Garantia'))
+const GarantiaDetalhe = lazy(() => import('@/pages/garantia/GarantiaDetalhe'))
+const Preventiva = lazy(() => import('@/pages/preventiva/Preventiva'))
+const Documentos = lazy(() => import('@/pages/documentos/Documentos'))
 const Config = lazy(() => import('@/pages/config/Config'))
 
 export default function App() {
@@ -55,6 +64,15 @@ export default function App() {
           <Route path="compras/:id" element={<CotacaoDetalhe />} />
           <Route path="chamados" element={<Chamados />} />
           <Route path="chamados/:id" element={<ChamadoDetalhe />} />
+          <Route path="operacoes" element={<Operacoes />} />
+          <Route path="operacoes/:id" element={<OperacaoDetalhe />} />
+          <Route path="campo" element={<Campo />} />
+          <Route path="frota" element={<Frota />} />
+          <Route path="frota/:id" element={<FrotaDetalhe />} />
+          <Route path="garantia" element={<Garantia />} />
+          <Route path="garantia/:id" element={<GarantiaDetalhe />} />
+          <Route path="preventiva" element={<Preventiva />} />
+          <Route path="documentos" element={<Documentos />} />
           <Route path="notas" element={<Notas />} />
           <Route path="financeiro" element={<Financeiro />} />
           <Route path="assistente" element={<Assistente />} />

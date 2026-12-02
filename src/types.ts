@@ -298,6 +298,99 @@ export interface Chamado {
   mensagens: MensagemChamado[]
 }
 
+// ---------------------------------------------------------------- Campo, frota, garantia, documentos, preventiva
+
+export interface Piloto {
+  id: string; nome: string; fone: string
+  /** Ex.: "Certificado de piloto remoto (CAAR) nº 000123". Dado fictício. */
+  certificado: string
+}
+
+export type StatusAplicacao = 'agendada' | 'em_andamento' | 'concluida' | 'cancelada'
+
+/** Serviço de pulverização (operação de campo). */
+export interface Aplicacao {
+  empresaId?: string
+  id: string; numero: number
+  clienteId: string; fazenda: string; municipio: string; uf: string; talhao: string
+  areaHa: number; cultura: string
+  produto: string; classe: string; registroMapa: string
+  /** Dose do produto em L/ha. */
+  doseLHa: number
+  /** Volume de calda em L/ha. */
+  vazaoLHa: number
+  /** Volume total de produto aplicado, em L (areaHa x doseLHa). */
+  volumeL: number
+  equipamentoId: string; pilotoId: string
+  inicio: string; fim?: string
+  status: StatusAplicacao
+  clima: { tempC: number; umidadePct: number; ventoKmh: number }
+  /** Contorno do talhão em coordenadas 0-100 (desenho SVG simples). */
+  poligono: [number, number][]
+  receituario: { numero: string; responsavel: string; crea: string }
+  checklistPreVoo: ItemChecklist[]
+  orcamentoId?: string
+  origem: 'manual' | 'orcamento' | 'importada'
+  observacoes?: string
+}
+
+/** Registro de voo (exportado do app do fabricante ou lançado à mão). */
+export interface Voo {
+  id: string; equipamentoId: string; pilotoId?: string
+  data: string; duracaoMin: number; areaHa: number
+  bateriaId?: string; aplicacaoId?: string
+  origem: 'importado' | 'manual'
+}
+
+export interface Bateria {
+  id: string; serial: string
+  /** Drone a que está associada (ausente = reserva/estoque). */
+  equipamentoId?: string
+  ciclos: number; cicloMax: number; saudePct: number
+}
+
+export type EtapaGarantia = 'aberto' | 'enviado' | 'analise' | 'aprovado' | 'peca_recebida' | 'devolvido' | 'negado'
+
+export interface CasoGarantia {
+  empresaId?: string
+  id: string; numero: number; equipamentoId: string; clienteId: string
+  abertoEm: string; defeito: string
+  status: EtapaGarantia
+  /** Protocolo informado pelo fabricante. */
+  protocolo?: string
+  osId?: string
+  checklist: ItemChecklist[]
+  fotos: { id: string; url: string; legenda: string }[]
+  linha: { etapa: EtapaGarantia; data: string; texto: string }[]
+}
+
+export type TipoDocumento = 'sipeagro' | 'anac' | 'sisant' | 'decea' | 'seguro' | 'certificado_piloto' | 'ctf_ibama' | 'outro'
+
+export interface DocumentoVencimento {
+  empresaId?: string
+  id: string; tipo: TipoDocumento; titulo: string; numero: string
+  /** Quem o documento cobre: a empresa, um drone ou um piloto. */
+  equipamentoId?: string; pilotoId?: string
+  validade: string
+}
+
+/** Contrato de revisão recorrente: a cada N horas de voo ou N meses (o que vier primeiro). */
+export interface PlanoPreventivo {
+  id: string; clienteId: string; equipamentoId: string
+  cadaHoras?: number; cadaMeses?: number
+  ultimaRevisaoEm: string; ultimaRevisaoHoras: number
+  valorRevisao: number; ativo: boolean
+  /** Ids das OS geradas automaticamente. */
+  osGeradas: string[]
+}
+
+export interface Integracao {
+  id: 'bling' | 'omie' | 'tiny' | 'contabilidade'
+  /** Conexão simulada. */
+  conectada: boolean
+  ultimaExportacaoEm?: string
+}
+
 export interface Dados {
   empresa: Empresa
   empresas: EmpresaGrupo[]
@@ -318,4 +411,12 @@ export interface Dados {
   fornecedores: Fornecedor[]
   cotacoes: Cotacao[]
   chamados: Chamado[]
+  pilotos: Piloto[]
+  aplicacoes: Aplicacao[]
+  voos: Voo[]
+  baterias: Bateria[]
+  garantias: CasoGarantia[]
+  documentos: DocumentoVencimento[]
+  planosPreventivos: PlanoPreventivo[]
+  integracoes: Integracao[]
 }

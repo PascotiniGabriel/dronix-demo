@@ -8,6 +8,7 @@ import { PLANOS_SUPORTE, suporteDoCliente, chamadoUsoAlto } from './suporte'
 import { criarCompromissos } from './agenda'
 import { CHECKLIST_ATENDIMENTO } from './checklists'
 import { LOCAIS_CLIENTES, OS_CAMPO } from './locais'
+import { criarCampo } from './campo'
 import { distribuirEmpresas } from './empresas'
 import { criarLancamentos, criarMovimentacoes, criarNotas } from './financeiro'
 
@@ -46,5 +47,6 @@ export function criarDadosDemo(): Dados {
     cotacoes: criarCotacoes(),
     chamados: [...criarChamados(), chamadoUsoAlto()],
     empresas: [],
+    ...criarCampo(),
   })
 }

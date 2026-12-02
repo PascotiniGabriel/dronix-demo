@@ -54,6 +54,12 @@ export function distribuirEmpresas(d: Dados): Dados {
     movimentacoes: d.movimentacoes.map((m, i) => ({ ...m, empresaId: porIdx(i) })),
     cotacoes: d.cotacoes.map((c, i) => ({ ...c, empresaId: (c.osId && empOS.get(c.osId)) || porIdx(i * 3) })),
     chamados: d.chamados.map((c) => ({ ...c, empresaId: doCliente(c.clienteId) })),
+    aplicacoes: d.aplicacoes.map((a) => ({ ...a, empresaId: doCliente(a.clienteId) })),
+    garantias: d.garantias.map((g) => ({ ...g, empresaId: doCliente(g.clienteId) })),
+    documentos: d.documentos.map((x) => {
+      const eq = x.equipamentoId ? d.equipamentos.find((e) => e.id === x.equipamentoId) : undefined
+      return { ...x, empresaId: eq ? doCliente(eq.clienteId) : EMPRESA_PRINCIPAL_ID }
+    }),
     conversas: d.conversas.map((c, i) => ({ ...c, empresaId: c.clienteId ? doCliente(c.clienteId) : porIdx(i * 3) })),
   }
 }

@@ -104,7 +104,7 @@ export function criarLancamentos(clientes: Cliente[]): Lancamento[] {
     add({ tipo: 'pagar', descricao: 'Folha de pagamento e encargos', categoria: 'Pessoal', valor: 38500, vencimento: diasAtras(base + 5), pagoEm: diasAtras(base + 5), forma: 'Transferência' })
     add({ tipo: 'pagar', descricao: 'Aluguel e impostos das unidades', categoria: 'Despesas fixas', valor: r.int(9, 14) * 1000, vencimento: diasAtras(base + 20), pagoEm: diasAtras(base + 20), forma: 'Boleto' })
   }
-  add({ tipo: 'receber', descricao: 'Boleto OS 1042, Fazenda Três Coxilhas', categoria: 'Oficina', valor: 12840, vencimento: diasAtras(6), clienteId: 'cli-06', forma: 'Boleto', origem: 'OS 1042' })
+  add({ tipo: 'receber', descricao: 'Boleto OS 1042, Fazenda Três Coxilhas', categoria: 'Oficina', valor: 10759.5, vencimento: diasAtras(6), clienteId: 'cli-06', forma: 'Boleto', origem: 'OS 1042' })
   add({ tipo: 'receber', descricao: 'Serviços OS 1038, Aerolavoura', categoria: 'Oficina', valor: 9120, vencimento: diasAtras(13), clienteId: 'cli-05', forma: 'Boleto', origem: 'OS 1038' })
   add({ tipo: 'receber', descricao: 'Parcela 1/36 drone T70P, Agrícola Cerrado Mineiro', categoria: 'Vendas', valor: 5230, vencimento: diasAFrente(4), clienteId: 'cli-12', forma: 'Financiamento', origem: 'Orçamento 2109' })
   add({ tipo: 'receber', descricao: 'Peças pedido 2105, Fazenda Santa Luzia', categoria: 'Vendas', valor: 4786, vencimento: diasAFrente(9), clienteId: 'cli-01', forma: 'PIX', origem: 'Orçamento 2105' })

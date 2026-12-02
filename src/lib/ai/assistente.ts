@@ -6,6 +6,7 @@ import { brl, dataCurta, normalizar, numero, peso, relativo } from '../format'
 import { saidasPorProduto, totalItens, totalOrcamento } from '@/store/selectors'
 import { chamarGemini, esperar, iaReal } from './index'
 import { estoqueDe, filtrarPorEmpresa } from '../empresas'
+import { alertasClima, bateriaPrecisaTroca, conflitosAplicacoes, hectaresNoMes, preventivasDevidas, statusDocumento } from '../campo'
 import { ASSUNTOS_IA, podeAcessar, type Assunto, type Papel } from '../acesso'
 
 export interface LinkResposta { rotulo: string; rota: string }
@@ -62,7 +63,7 @@ export interface MensagemHistorico { papel: 'usuario' | 'ia'; texto: string }
 type Intencao =
   | 'saudacao' | 'tecnica' | 'peso' | 'compat_peca' | 'compat_modelo' | 'os_detalhe' | 'orcamento_detalhe'
   | 'mais_vendidas' | 'paradas' | 'estoque_baixo' | 'faturamento' | 'contas' | 'orcamentos' | 'os_abertas'
-  | 'servico_mais' | 'modelo_mais' | 'funil' | 'cliente' | 'peca' | 'agenda' | 'notas' | 'fallback'
+  | 'servico_mais' | 'modelo_mais' | 'funil' | 'cliente' | 'peca' | 'agenda' | 'notas' | 'campo' | 'frota' | 'garantia' | 'documentos' | 'fallback'
 
 interface Periodo { ini: Date; fim: Date; rotulo: string; frase: string; tipo: 'mes' | 'dias' | 'ano' | 'semana' | 'dia' }
 
@@ -355,6 +356,11 @@ function detectar(orig: string, d: Dados): Consulta {
       : tem(q, /revisao|revisar|manutencao preventiva|preventiva/) ? 'revisao' : ''
     if (t) return { ...c, intencao: 'tecnica', topico: t }
   }
+  // 1b. campo, frota, garantia e documentos
+  if (tem(q, /garantia|\brma\b/)) return { ...c, intencao: 'garantia' }
+  if (tem(q, /documento|licenca|\banac\b|sipeagro|sisant|\bdecea\b|certificado|seguro do|ctf|ibama/) && !tem(q, /orcament|nota fiscal/)) return { ...c, intencao: 'documentos' }
+  if (tem(q, /hectare|\bha\b|pulveriz(amos|ado|acao|acoes)|aplicac(ao|oes)|\bmapa\b|clima|vento|deriva|conflito|agenda de campo|piloto|litros|volume aplicado|produto aplicado/) && !tem(q, /limpar|limpeza|\bbico/)) return { ...c, intencao: 'campo' }
+  if (tem(q, /bateria|horas de voo|preventiva|frota|revisao devida|revisoes devidas/) && !tem(q, /carregar|carga\b|armazen|guardar/)) return { ...c, intencao: 'frota' }
   // 2. saudação
   if (nTokens <= 7 && (tem(q, /^(oi|ola|opa|bom dia|boa tarde|boa noite|e ai|eai|hey|ajuda|help|menu)\b/) || tem(q, /o que (voce )?(sabe|pode|faz)|como (voce )?(pode )?(me )?(ajudar|funciona)|quem (e )?voce|^ajuda/))) {
     return { ...c, intencao: 'saudacao' }
@@ -1001,6 +1007,102 @@ function rNotas(_c: Consulta, d: Dados): RespostaAssistente {
   })
 }
 
+// ---------------------------------------------------------------- campo, frota, garantia e documentos
+
+const ROTULO_GARANTIA: Record<string, string> = { aberto: 'Aberto', enviado: 'Enviado ao fabricante', analise: 'Em análise', aprovado: 'Aprovado', peca_recebida: 'Peça recebida', devolvido: 'Devolvido', negado: 'Negado' }
+const nomeEq = (id: string, d: Dados) => { const e = d.equipamentos.find((x) => x.id === id); return e ? `${nomeMod(e.modeloId, d)}${e.apelido ? ` "${e.apelido}"` : ''} (${e.serial})` : '-' }
+
+function rCampo(c: Consulta, d: Dados): RespostaAssistente {
+  const fonte = 'Operações de campo'
+  const links = [{ rotulo: 'Abrir operações', rota: '/operacoes' }, { rotulo: 'Abrir agenda de campo', rota: '/campo' }]
+  const q = c.q
+  const h0 = inicioHoje().getTime()
+  const ativas = d.aplicacoes.filter((a) => a.status !== 'cancelada')
+  if (tem(q, /conflito/)) {
+    const conf = conflitosAplicacoes(d.aplicacoes)
+    if (!conf.size) return resp('Nenhum conflito de piloto ou drone na agenda de campo.', { fonte, links, continuacoes: ['Quais aplicações temos hoje?'] })
+    const linhas = [...conf.entries()].map(([id, t]) => { const a = d.aplicacoes.find((x) => x.id === id)!; return `- **Aplicação ${a.numero}** (${dataCurta(a.inicio)}, ${a.fazenda}): ${t.join('; ')}` })
+    return resp(`**${plural(conf.size, 'aplicação tem', 'aplicações têm')}** conflito:\n\n${linhas.join('\n')}`, { fonte, links, continuacoes: ['Quais aplicações temos hoje?'] })
+  }
+  if (tem(q, /clima|vento|deriva|umidade|temperatura/)) {
+    const prox = ativas.filter((a) => a.status !== 'concluida' || ts(a.inicio) >= h0 - 7 * DIA)
+    const fora = prox.map((a) => ({ a, al: alertasClima(a.clima) })).filter((x) => x.al.length)
+    if (!fora.length) return resp('Nenhuma aplicação recente ou agendada está com o clima fora da faixa segura.', { fonte, links, continuacoes: ['Quantos hectares pulverizamos este mês?'] })
+    return resp(`**${plural(fora.length, 'aplicação está', 'aplicações estão')}** com clima fora da faixa:\n\n${fora.map((x) => `- **Aplicação ${x.a.numero}** (${x.a.fazenda}): ${x.al.join('; ')}`).join('\n')}`, { fonte, links, continuacoes: ['Quais aplicações temos hoje?'] })
+  }
+  if (tem(q, /hoje|semana|agendad|proxim/)) {
+    const semana = tem(q, /semana|proxim/)
+    const fim = h0 + (semana ? 7 : 1) * DIA
+    const lista = ativas.filter((a) => ts(a.inicio) >= h0 && ts(a.inicio) < fim).sort((a, b) => ts(a.inicio) - ts(b.inicio))
+    const rot = semana ? 'nos próximos 7 dias' : 'hoje'
+    if (!lista.length) return resp(`Nenhuma aplicação ${rot}.`, { fonte, links, continuacoes: ['Quantos hectares pulverizamos este mês?'] })
+    const linhas = lista.map((a) => [`Aplicação ${a.numero}`, dataCurta(a.inicio), a.fazenda, a.produto, `${numero(a.areaHa)} ha`, d.pilotos.find((p) => p.id === a.pilotoId)?.nome ?? '-'])
+    return resp(`**${plural(lista.length, 'aplicação', 'aplicações')}** ${rot}:\n\n${tabela(['Aplicação', 'Data', 'Fazenda', 'Produto', 'Área', 'Piloto'], linhas, [4])}`, { fonte, links, continuacoes: ['Há conflitos na agenda de campo?', 'Quantos hectares pulverizamos este mês?'] })
+  }
+  if (tem(q, /produto|volume|litros|dose|mapa/)) {
+    const ini = new Date(); ini.setDate(1); ini.setHours(0, 0, 0, 0)
+    const m = new Map<string, { l: number; ha: number }>()
+    for (const a of d.aplicacoes) if (a.status === 'concluida' && ts(a.inicio) >= ini.getTime()) { const x = m.get(a.produto) ?? { l: 0, ha: 0 }; x.l += a.volumeL; x.ha += a.areaHa; m.set(a.produto, x) }
+    if (!m.size) return resp('Nenhuma aplicação concluída neste mês ainda.', { fonte, links, continuacoes: ['Quais aplicações temos hoje?'] })
+    const linhas = [...m.entries()].sort((a, b) => b[1].l - a[1].l).map(([n, x]) => [n, `${numero(Math.round(x.l * 10) / 10)} L`, `${numero(Math.round(x.ha * 10) / 10)} ha`])
+    return resp(`Produto aplicado neste mês (aplicações concluídas):\n\n${tabela(['Produto', 'Volume', 'Área'], linhas, [1, 2])}`, { fonte, links, continuacoes: ['Quantos hectares pulverizamos este mês?', 'Há conflitos na agenda de campo?'] })
+  }
+  const ha = hectaresNoMes(d.aplicacoes)
+  const hoje = new Date()
+  const n = d.aplicacoes.filter((a) => { const x = new Date(a.inicio); return a.status === 'concluida' && x.getMonth() === hoje.getMonth() && x.getFullYear() === hoje.getFullYear() }).length
+  return resp(`Neste mês foram pulverizados **${numero(ha)} ha** em ${plural(n, 'aplicação concluída', 'aplicações concluídas')}.`, { fonte, links, continuacoes: ['Qual produto foi aplicado este mês?', 'Quais aplicações temos hoje?', 'Há conflitos na agenda de campo?'] })
+}
+
+function rFrota(c: Consulta, d: Dados): RespostaAssistente {
+  const fonte = 'Frota e manutenção preventiva'
+  const links = [{ rotulo: 'Abrir frota', rota: '/frota' }, { rotulo: 'Abrir preventiva', rota: '/preventiva' }]
+  const cont = ['Quais baterias precisam de troca?', 'Quais revisões preventivas estão devidas?']
+  if (c.equipamento && tem(c.q, /hora|voo|bateria/)) {
+    const e = c.equipamento
+    const bats = d.baterias.filter((b) => b.equipamentoId === e.id)
+    const troca = bats.filter(bateriaPrecisaTroca)
+    return resp(`${nomeEq(e.id, d)} tem **${numero(e.horasVoo)} h de voo** e ${numero(e.hectares)} ha pulverizados. Baterias: ${bats.length}${troca.length ? `, **${troca.length} para trocar** (${troca.map((b) => b.serial).join(', ')})` : ', todas em bom estado'}.`, { fonte, links: [{ rotulo: 'Abrir drone', rota: `/frota/${e.id}` }, ...links], continuacoes: cont })
+  }
+  if (tem(c.q, /preventiva|revis/)) {
+    const dev = preventivasDevidas(d.planosPreventivos, d.equipamentos)
+    if (!dev.length) return resp('Nenhuma revisão preventiva devida no momento.', { fonte, links, continuacoes: cont.slice(0, 1) })
+    return resp(`**${plural(dev.length, 'revisão preventiva devida', 'revisões preventivas devidas')}:**\n\n${dev.map((x) => `- ${nomeEq(x.plano.equipamentoId, d)} de ${nomeCli(x.plano.clienteId, d)}: ${x.motivo}`).join('\n')}`, { fonte, links, continuacoes: cont.slice(0, 1) })
+  }
+  const troca = d.baterias.filter(bateriaPrecisaTroca)
+  if (tem(c.q, /bateria/)) {
+    if (!troca.length) return resp('Nenhuma bateria precisa de troca agora.', { fonte, links, continuacoes: cont.slice(1) })
+    const linhas = troca.map((b) => [b.serial, b.equipamentoId ? nomeEq(b.equipamentoId, d) : 'Reserva', `${b.ciclos}/${b.cicloMax}`, `${b.saudePct}%`])
+    return resp(`**${plural(troca.length, 'bateria precisa', 'baterias precisam')}** de troca (saúde abaixo de 70% ou perto do limite de ciclos):\n\n${tabela(['Bateria', 'Drone', 'Ciclos', 'Saúde'], linhas, [2, 3])}`, { fonte, links, continuacoes: cont.slice(1) })
+  }
+  const linhas = [...d.equipamentos].sort((a, b) => b.horasVoo - a.horasVoo).slice(0, 8).map((e) => [nomeEq(e.id, d), `${numero(e.horasVoo)} h`, `${numero(e.hectares)} ha`])
+  return resp(`Horas de voo da frota (maiores primeiro):\n\n${tabela(['Drone', 'Horas', 'Hectares'], linhas, [1, 2])}`, { fonte, links, continuacoes: cont })
+}
+
+function rGarantia(c: Consulta, d: Dados): RespostaAssistente {
+  const fonte = 'Garantia'
+  const links = [{ rotulo: 'Abrir garantia', rota: '/garantia' }]
+  if (c.equipamento) {
+    const e = c.equipamento
+    const casos = d.garantias.filter((g) => g.equipamentoId === e.id)
+    const vig = e.garantiaAte ? (ts(e.garantiaAte) >= inicioHoje().getTime() ? `em garantia até ${dataCurta(e.garantiaAte)}` : `garantia encerrada em ${dataCurta(e.garantiaAte)}`) : 'sem data de garantia cadastrada'
+    const lista = casos.length ? `\n\n${casos.map((g) => `- [Caso ${g.numero}](/garantia/${g.id}): ${g.defeito} (${ROTULO_GARANTIA[g.status] ?? g.status})`).join('\n')}` : '\n\nNenhum caso aberto para este drone.'
+    return resp(`${nomeEq(e.id, d)}: ${vig}.${lista}`, { fonte, links, continuacoes: ['Quais casos de garantia estão em andamento?'] })
+  }
+  const emAnd = d.garantias.filter((g) => g.status !== 'devolvido' && g.status !== 'negado')
+  if (!emAnd.length) return resp('Nenhum caso de garantia em andamento.', { fonte, links, continuacoes: [] })
+  const linhas = emAnd.map((g) => [`Caso ${g.numero}`, nomeEq(g.equipamentoId, d), g.defeito, ROTULO_GARANTIA[g.status] ?? g.status])
+  return resp(`**${plural(emAnd.length, 'caso de garantia em andamento', 'casos de garantia em andamento')}:**\n\n${tabela(['Caso', 'Drone', 'Defeito', 'Situação'], linhas)}`, { fonte, links, continuacoes: ['Quais documentos estão vencendo?'] })
+}
+
+function rDocumentos(_c: Consulta, d: Dados): RespostaAssistente {
+  const fonte = 'Documentos e vencimentos'
+  const links = [{ rotulo: 'Abrir documentos', rota: '/documentos' }]
+  const lista = d.documentos.map((x) => ({ x, st: statusDocumento(x.validade) })).filter((y) => y.st.nivel !== 'ok').sort((a, b) => a.st.dias - b.st.dias)
+  if (!lista.length) return resp('Nenhum documento vencido ou vencendo nos próximos 30 dias.', { fonte, links, continuacoes: ['Quais casos de garantia estão em andamento?'] })
+  const linhas = lista.map(({ x, st }) => [x.titulo, x.numero, dataCurta(x.validade), st.rotulo])
+  return resp(`**${plural(lista.length, 'documento exige', 'documentos exigem')}** atenção:\n\n${tabela(['Documento', 'Número', 'Validade', 'Situação'], linhas)}`, { fonte, links, continuacoes: ['Quais revisões preventivas estão devidas?'] })
+}
+
 // ---------------------------------------------------------------- saudação, fallback e bloqueio por papel
 
 interface PerfilIA { subtitulo: string; ajuda: string[]; sugestoes: string[]; apresentacao: string }
@@ -1010,7 +1112,7 @@ export const PERFIL_IA: Record<Papel, PerfilIA> = {
     subtitulo: 'Faça perguntas sobre estoque, peças, oficina, vendas e financeiro.',
     apresentacao: 'o estoque, as OS, os orçamentos, o financeiro e o catálogo de peças',
     ajuda: ['estoque, giro e o que comprar', 'OS, clientes e orçamentos', 'faturamento, contas e funil', 'dúvidas técnicas de manutenção'],
-    sugestoes: ['Quais peças mais saem?', 'O que preciso comprar?', 'Quais OS estão atrasadas?', 'Quanto faturamos este mês?', 'Qual empresa tem hélice do T40?'],
+    sugestoes: ['Quais peças mais saem?', 'O que preciso comprar?', 'Quais OS estão atrasadas?', 'Quanto faturamos este mês?', 'Qual empresa tem hélice do T40?', 'Quantos hectares pulverizamos este mês?', 'Quais documentos estão vencendo?'],
   },
   Vendas: {
     subtitulo: 'Assistente comercial: clientes, orçamentos, funil, preços e peças.',
@@ -1022,7 +1124,7 @@ export const PERFIL_IA: Record<Papel, PerfilIA> = {
     subtitulo: 'Assistente da oficina: minhas OS, agenda, procedimentos técnicos e peças.',
     apresentacao: 'suas OS, a sua agenda, os procedimentos de manutenção, o estoque e a compatibilidade de peças',
     ajuda: ['minhas OS em aberto e atrasadas', 'minha agenda de hoje e de amanhã', 'checklist pós-queda, revisão de 100 h, limpeza e calibração', 'peças que servem no drone de uma OS e onde estão no estoque'],
-    sugestoes: ['Quais são minhas OS em aberto?', 'Qual minha agenda de hoje?', 'Qual o checklist depois de uma queda?', 'Quais peças servem no drone da OS 1039?', 'Onde está a hélice do T40 no estoque?'],
+    sugestoes: ['Quais são minhas OS em aberto?', 'Qual minha agenda de hoje?', 'Qual o checklist depois de uma queda?', 'Quais peças servem no drone da OS 1039?', 'Onde está a hélice do T40 no estoque?', 'Quais baterias precisam de troca?', 'Quais aplicações temos hoje?'],
   },
   Estoque: {
     subtitulo: 'Assistente do estoque: giro, compras, entradas e peças.',
@@ -1072,7 +1174,7 @@ const ASSUNTO_BASE: Record<Intencao, Assunto | null> = {
   os_detalhe: 'os_oficina', os_abertas: 'os_oficina', servico_mais: 'os_oficina', modelo_mais: 'os_oficina',
   orcamento_detalhe: 'orcamentos', orcamentos: 'orcamentos', mais_vendidas: 'compras_giro', paradas: 'compras_giro', estoque_baixo: 'compras_giro',
   faturamento: 'faturamento', contas: 'contas_financeiro', funil: 'funil', cliente: 'clientes_historico', peca: 'estoque_quantidade',
-  agenda: 'agenda_tecnico', notas: 'entradas_nf',
+  agenda: 'agenda_tecnico', notas: 'entradas_nf', campo: 'operacoes_campo', frota: 'frota', garantia: 'garantia', documentos: 'documentos',
 }
 const CUE_CUSTO = /\bcustos?\b|margem|lucro|markup|preco de (compra|custo)|quanto (pagamos|paguei|pagou)/
 const CUE_PRECO = /\bprecos?\b|\bcustam?\b|\bvalor(es)?\b|quanto (e|sai|fica|cobra|cobramos)|tabela de preco/
@@ -1128,6 +1230,10 @@ function montarBruto(c: Consulta, d: Dados): RespostaAssistente {
     case 'peca': return rPeca(c, d)
     case 'agenda': return rAgenda(c, d)
     case 'notas': return rNotas(c, d)
+    case 'campo': return rCampo(c, d)
+    case 'frota': return rFrota(c, d)
+    case 'garantia': return rGarantia(c, d)
+    case 'documentos': return rDocumentos(c, d)
     default: return rFallback()
   }
 }

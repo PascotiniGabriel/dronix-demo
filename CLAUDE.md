@@ -72,6 +72,12 @@ texto de `public/apresentacao/index.html` + o wordmark em `public/marca/logo.svg
 | `/compras`, `/compras/:id` | Compras: cotações e fornecedores | `pages/compras` |
 | `/chamados`, `/chamados/:id` | Chamados de suporte (equipe acompanha a IA) | `pages/chamados` |
 | `/suporte/:equipamentoId` | Tela pública do cliente (fora do AppShell; QR do drone) | `pages/suporte` |
+| `/operacoes`, `/operacoes/:id` | Operações de campo: pulverizações, relatório MAPA, importar voos | `pages/operacoes` |
+| `/campo` | Agenda de campo semanal e visão do piloto | `pages/campo` |
+| `/frota`, `/frota/:id` | Frota: horas, voos, baterias e revisões por drone | `pages/frota` |
+| `/garantia`, `/garantia/:id` | Casos de garantia com o fabricante | `pages/garantia` |
+| `/preventiva` | Manutenção preventiva (planos por horas/meses) | `pages/preventiva` |
+| `/documentos` | Documentos e vencimentos (Sipeagro, ANAC, DECEA, seguro, CAAR) | `pages/documentos` |
 | `/notas` | Notas fiscais | `pages/notas` |
 | `/financeiro` | Financeiro | `pages/financeiro` |
 | `/assistente` | Assistente IA | `pages/assistente` |
