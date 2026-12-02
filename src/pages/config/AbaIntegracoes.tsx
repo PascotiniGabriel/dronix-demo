@@ -111,8 +111,8 @@ export function AbaIntegracoes() {
 
   return (
     <div className="space-y-4">
-      <Painel titulo="Use o Dronix junto com o sistema que você já tem">
-        <p className="text-sm text-mata-suave">Conecte e exporte seus dados para continuar com o sistema que você já usa. Na demonstração a conexão é simulada e os arquivos são gerados com dados fictícios.</p>
+      <Painel titulo="Traga seus dados e mande tudo para a contabilidade">
+        <p className="text-sm text-mata-suave">Importe clientes, produtos e notas do sistema antigo e exporte para a contabilidade. Na demonstração a conexão é simulada e os arquivos são gerados com dados fictícios.</p>
       </Painel>
       {SISTEMAS.map((s) => {
         const i = atual(s.id)
