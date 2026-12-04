@@ -4,7 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dronix: o sistema no dia a dia</title>
-<meta name="description" content="Dezessete situações do dia a dia de uma revenda e assistência de drones agrícolas multimarca (DJI, XAG, EAVision, TopXGun e outras), mostradas passo a passo com as telas do Dronix em uso. Demonstração com dados fictícios.">
+
+<!-- Prévia de link. A URL da imagem (og:image e twitter:image) fica só aqui e em apresentacao/index.html: troque nas duas se o domínio mudar. -->
+<meta name="description" content="Vendas, oficina, peças, pulverização e financeiro num só sistema. Demonstração com dados de exemplo: sem cadastro, sem login, não pede nenhum dado." />
+<meta property="og:url" content="https://pascotinigabriel.github.io/dronix-demo/apresentacao/" />
+    <meta property="og:type" content="website" />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:site_name" content="Dronix" />
+<meta property="og:title" content="Dronix — gestão para empresas de drones agrícolas" />
+<meta property="og:description" content="Vendas, oficina, peças, pulverização e financeiro num só sistema. Demonstração com dados de exemplo: sem cadastro, sem login, não pede nenhum dado." />
+<meta property="og:image" content="https://pascotinigabriel.github.io/dronix-demo/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Dronix: gestão completa para quem trabalha com drones agrícolas" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Dronix — gestão para empresas de drones agrícolas" />
+<meta name="twitter:description" content="Vendas, oficina, peças, pulverização e financeiro num só sistema. Demonstração com dados de exemplo: sem cadastro, sem login, não pede nenhum dado." />
+<meta name="twitter:image" content="https://pascotinigabriel.github.io/dronix-demo/og.png" />
 <meta name="theme-color" content="#F3F6F4">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,6 +49,7 @@ a{color:var(--ceu-texto)}
 .btn.sec:hover{background:var(--lavoura-claro);border-color:var(--lavoura)}
 :focus-visible{outline:3px solid var(--ceu);outline-offset:2px}
 
+.confia{background:var(--lavoura-claro);border-bottom:1px solid var(--linha);font-size:.875rem;padding:8px 0;color:var(--mata)}
 /* topo */
 .topo{padding:14px 0}
 .topo .c{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -132,7 +149,8 @@ a{color:var(--ceu-texto)}
 </head>
 <body>
 
-<header class="topo">
+<div class="confia"><div class="c"><p>Você está numa demonstração do Dronix com dados de exemplo. Nada aqui pede cadastro, senha ou dados pessoais.</p></div></div>
+  <header class="topo">
   <div class="c">
     <img src="../marca/logo.svg" alt="Dronix" width="73" height="44">
     <a class="btn" href="../">Abrir o sistema</a>
@@ -144,7 +162,7 @@ a{color:var(--ceu-texto)}
   <div class="c hero-g">
     <div class="hero-t">
       <h1 id="h1">Orçamento, oficina, estoque e financeiro num sistema só, do escritório ao campo.</h1>
-      <p>Dronix, para revendas e assistências de drones agrícolas multimarca: DJI, XAG, EAVision, TopXGun e outras. Veja dezessete situações do dia a dia, passo a passo, com as telas do sistema em uso.</p>
+      <p>Dronix, o sistema completo para quem trabalha com drones agrícolas: revendas, assistências técnicas, prestadores de serviço de pulverização e grupos que fazem tudo isso. Multimarca: DJI, XAG, EAVision, TopXGun e outras. Veja dezessete situações do dia a dia, passo a passo, com as telas do sistema em uso.</p>
       <div class="acoes">
         <a class="btn" href="../">Abrir o sistema</a>
         <a class="btn sec" href="#cena1">Ver as cenas</a>
@@ -411,7 +429,7 @@ a{color:var(--ceu-texto)}
   <div class="texto">
     <p class="num">Cena 11 de 17</p>
     <h2 id="t11">Várias marcas num só sistema</h2>
-    <p class="dor">A revenda atende DJI, XAG, EAVision, TopXGun e outras marcas, e não dá para ter um sistema para cada uma. Aqui, drones de todas as marcas aparecem lado a lado nas mesmas telas. Cada drone tem suas peças, seu manual e seu modelo.</p>
+    <p class="dor">A empresa atende DJI, XAG, EAVision, TopXGun e outras marcas, e não dá para ter um sistema para cada uma. Aqui, drones de todas as marcas aparecem lado a lado nas mesmas telas. Cada drone tem suas peças, seu manual e seu modelo.</p>
     <p class="perfil">No sistema: <strong>Gestor (Marina)</strong></p>
     <a class="btn" href="../#/config">Fazer isso no sistema</a>
     <p class="dica">Troque o perfil em “Ver como”.</p>
@@ -470,7 +488,7 @@ a{color:var(--ceu-texto)}
   </div>
   <div class="filme" data-filme role="group" aria-roledescription="sequência de telas" aria-label="Passo a passo: Quanto cada drone voou e quando trocar a bateria">
     <div class="tela">
-      <img src="img/cena13-1.webp" alt="Frota com horas de voo, número de voos, área e alertas por drone" data-leg="Cada drone, da revenda ou do cliente: horas, voos, área e alertas" width="1440" height="900" decoding="async">
+      <img src="img/cena13-1.webp" alt="Frota com horas de voo, número de voos, área e alertas por drone" data-leg="Cada drone, da empresa ou do cliente: horas, voos, área e alertas" width="1440" height="900" decoding="async">
       <img src="img/cena13-2.webp" alt="Detalhe do drone com gráfico por mês e baterias com ciclos e saúde" data-leg="Baterias com ciclos e saúde, e o aviso de troca. Se precisa de revisão, um botão abre a OS" width="1440" height="900" decoding="async" loading="lazy">
       <img src="img/cena13-3.webp" alt="Manutenção preventiva por cliente, com próximas revisões e geração de ordem de serviço" data-leg="Plano de revisão por horas ou meses: o sistema avisa e gera a OS (simulado)" width="1440" height="900" decoding="async" loading="lazy">
     </div>
@@ -552,13 +570,13 @@ a{color:var(--ceu-texto)}
 <section class="cena" id="cena17" aria-labelledby="t17">
   <div class="texto">
     <p class="num">Cena 17 de 17</p>
-    <h2 id="t17">Usar o Dronix junto com o sistema que você já tem</h2>
-    <p class="dor">A contabilidade e o sistema de notas já funcionam, e ninguém quer redigitar clientes, produtos e notas.</p>
+    <h2 id="t17">Trazer seus dados e falar com a contabilidade</h2>
+    <p class="dor">Trocar de sistema assusta: ninguém quer redigitar clientes, produtos e notas, e a contabilidade precisa receber tudo certo.</p>
     <p class="perfil">No sistema: <strong>Gestor (Marina)</strong></p>
     <a class="btn" href="../#/config">Fazer isso no sistema</a>
     <p class="dica">Troque o perfil em “Ver como”.</p>
   </div>
-  <div class="filme" data-filme role="group" aria-roledescription="sequência de telas" aria-label="Passo a passo: Usar o Dronix junto com o sistema que você já tem">
+  <div class="filme" data-filme role="group" aria-roledescription="sequência de telas" aria-label="Passo a passo: Trazer seus dados e falar com a contabilidade">
     <div class="tela">
       <img src="img/cena17-1.webp" alt="Configurações, aba Integrações, com exportação de clientes, produtos, notas e contas" data-leg="Exporte clientes, produtos, notas e contas para Bling, Omie, Tiny e para a contabilidade. A conexão é simulada na demonstração" width="1440" height="900" decoding="async">
     </div>
