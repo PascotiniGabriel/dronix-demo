@@ -13,3 +13,6 @@ export const EMPRESA_DEMO = {
   nomeCurto: 'Revenda Exemplo',
   cnpj: '00.000.000/0001-00',
 } as const
+
+/** WhatsApp para contato (somente dígitos com DDI, ex.: 5577900000000). Vazio esconde o link da faixa de confiança. */
+export const WHATSAPP = ''

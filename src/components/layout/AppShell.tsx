@@ -12,7 +12,7 @@ import { gruposDoPapel, usePapel, type ItemNav } from './nav'
 import { IndicadorSync } from './Sincronizacao'
 import { VerComo } from './VerComo'
 import { EscolherEmpresa, SeletorEmpresa } from './EmpresaSeletor'
-import { PRODUTO } from '@/lib/produto'
+import { PRODUTO, WHATSAPP } from '@/lib/produto'
 
 /** Casca do app: barra lateral, barra superior, navegação do celular, busca global, leitor de QR e avisos. */
 export function AppShell() {
@@ -84,24 +84,34 @@ function Carregando() {
 /* ------------------------------------------------------------------ faixa de demonstração */
 
 function FaixaDemo() {
+  const chave = `${PRODUTO.prefixo}-faixa-confianca`
   const [visivel, setVisivel] = useState(() => {
-    try { return sessionStorage.getItem('dronix-faixa') !== 'oculta' } catch { return true }
+    try { return localStorage.getItem(chave) !== 'oculta' } catch { return true }
   })
   if (!visivel) return null
   const fechar = () => {
     setVisivel(false)
-    try { sessionStorage.setItem('dronix-faixa', 'oculta') } catch { /* sem armazenamento */ }
+    try { localStorage.setItem(chave, 'oculta') } catch { /* sem armazenamento */ }
   }
   return (
     <div className="nao-imprimir flex items-center gap-2 bg-ambar-claro pl-4 pr-1 text-xs text-ambar-texto md:pl-6 lg:pl-8">
-      <p className="flex-1 py-1.5">Demonstração com dados fictícios. O que você alterar fica salvo só neste navegador.</p>
-      <button type="button" onClick={fechar} aria-label="Dispensar aviso de demonstração" className="flex h-9 w-9 shrink-0 items-center justify-center rounded hover:bg-ambar/15">
+      <p className="flex-1 py-1.5">
+        Você está numa demonstração do Dronix com dados de exemplo. Nada aqui pede cadastro, senha ou dados pessoais.
+        {WHATSAPP && (
+          <>
+            {' '}
+            <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center font-semibold underline">
+              Falar no WhatsApp
+            </a>
+          </>
+        )}
+      </p>
+      <button type="button" onClick={fechar} aria-label="Dispensar aviso de demonstração" className="flex h-10 w-10 shrink-0 items-center justify-center rounded hover:bg-ambar/15">
         <X size={14} aria-hidden />
       </button>
     </div>
   )
 }
-
 /* ------------------------------------------------------------------ barra lateral */
 
 function BarraLateral({ aoFechar }: { aoFechar?: () => void }) {
