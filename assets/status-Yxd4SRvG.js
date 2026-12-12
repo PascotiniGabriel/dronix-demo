@@ -1,0 +1,1 @@
+import{M as e,N as t}from"./ui-D_SXK8-6.js";function n(e){return!t(e.status)&&new Date(e.previsao).getTime()<Date.now()-864e5}function r(n,r){if(n.status===r)return n;let i=new Date().toISOString();return{...n,status:r,conclusao:t(r)?n.conclusao??i:void 0,historico:[...n.historico,{data:i,texto:`Status alterado para "${e(r)}"`}]}}export{r as n,n as t};
